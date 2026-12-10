@@ -1,0 +1,26 @@
+const config = {
+  development: {
+    port: process.env.DEV_PORT || 3000,
+    database: {
+      name: process.env.DB_DEV_DATABASE,
+      username: process.env.DB_DEV_USERNAME,
+      password: process.env.DB_DEV_PASSWORD,
+      host: process.env.DB_DEV_HOST,
+      port: process.env.DB_DEV_PORT,
+    },
+    api_base_url: process.env.API_BASE_URL_DEV,
+  },
+  production: {
+    port: process.env.PROD_PORT || 8080,
+    database: {
+      name: process.env.DB_PROD_DATABASE,
+      username: process.env.DB_PROD_USERNAME,
+      password: process.env.DB_PROD_PASSWORD,
+      host: process.env.DB_PROD_HOST,
+      port: process.env.DB_PROD_PORT,
+    },
+    api_base_url: process.env.API_BASE_URL_PROD,
+  },
+};
+
+module.exports = process.env.NODE_ENV === 'production' ? config.production : config.development;
