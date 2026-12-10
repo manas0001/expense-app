@@ -1,0 +1,50 @@
+body {
+  background-color: cadetblue;
+}
+.container {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  column-gap: 8px;
+  row-gap: 16px;
+  align-items: center;
+  width: min(90%, 480px);
+  margin: 40px auto;
+  padding: 24px;
+  background-color: rgb(87, 85, 85);
+  border-radius: 5px;
+  font-family: Arial, Helvetica, sans-serif;
+  margin-top: max(100px, 20vh);
+}
+
+.container h1 {
+  margin: 0;
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+.form-row {
+  display: contents;
+}
+
+.form-row label {
+  justify-self: end;
+  color: white;
+  font-size: 18px;
+}
+
+.form-row input {
+  width: 90%;
+}
+
+#submit-btn {
+  grid-column: 2 / 3;
+  justify-self: end;
+}
+
+#login-page {
+  grid-column: 2/3;
+  color: darksalmon;
+}
+#login-page:visited {
+  color: rgb(32, 32, 62);
+}
