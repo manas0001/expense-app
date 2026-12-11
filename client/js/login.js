@@ -2,8 +2,11 @@ const email = document.querySelector('#email');
 const password = document.querySelector('#password');
 const submitButton = document.querySelector('#submit-btn');
 const API_BASE_URL = 'http://localhost:3000/api/users';
+const message = document.querySelector('#message');
 
 submitButton.addEventListener('click', async () => {
+  message.textContent = '';
+
   try {
     if (!email.reportValidity() || !password.reportValidity()) return;
     const user = {
@@ -11,14 +14,20 @@ submitButton.addEventListener('click', async () => {
       password: password.value,
     };
 
-    const response = await axios.post(`${API_BASE_URL}/login`, { ...user });
-    if (response.status === 'success') {
-      console.log('Logged in successfully');
+    const response = await axios.post(`${API_BASE_URL}/login`, user);
+    if (response.data.status === 'success') {
+      message.textContent = response.data.message;
     } else {
-      throw new Error(response.message);
+      message.textContent = response.data.message || 'Login failed';
     }
+    email.value = '';
+    password.value = '';
   } catch (error) {
-    console.log(error);
-    console.log(error.message);
+    if (error.response) {
+      const { data } = error.response;
+      message.textContent = data.message;
+    } else {
+      message.textContent = error.message || 'An unexpected error occurred.';
+    }
   }
 });

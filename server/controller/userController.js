@@ -1,5 +1,11 @@
 const Users = require('../models/userModel');
 
+const getSafeUser = user => {
+  const plainUser = user.toJSON ? user.toJSON() : user;
+  const { id, password, ...safeUser } = plainUser;
+  return safeUser;
+};
+
 const addUser = async (req, res) => {
   try {
     console.log(req.body);
@@ -14,7 +20,10 @@ const addUser = async (req, res) => {
     });
 
     if (existingUser) {
-      return res.status(400).send('User Already exists! Login instead');
+      return res.status(400).json({
+        status: 'fail',
+        message: 'Email already exists. Login instead!',
+      });
     }
 
     const user = await Users.create({
@@ -22,13 +31,12 @@ const addUser = async (req, res) => {
       email,
       password,
     });
-
     console.log('Added user: ', user);
     res.status(201).json({
       status: 'success',
       message: 'Account created successfully',
       data: {
-        user: user,
+        user: getSafeUser(user),
       },
     });
   } catch (error) {
@@ -40,4 +48,42 @@ const addUser = async (req, res) => {
   }
 };
 
-module.exports = { addUser };
+const loginUser = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const existingUser = await Users.findOne({
+      where: {
+        email: email,
+      },
+    });
+
+    if (!existingUser) {
+      return res.status(404).json({
+        status: 'fail',
+        message: 'User with the email not found!',
+      });
+    }
+
+    if (existingUser.password !== password) {
+      return res.status(401).json({
+        status: 'fail',
+        message: 'Incorrect Password!',
+      });
+    }
+
+    res.status(200).json({
+      status: 'success',
+      message: 'User logged in!',
+      data: {
+        user: getSafeUser(existingUser),
+      },
+    });
+  } catch (error) {
+    res.status(500).json({
+      status: 'fail',
+      message: error.message,
+    });
+  }
+};
+
+module.exports = { addUser, loginUser };
