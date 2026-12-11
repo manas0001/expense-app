@@ -5,6 +5,7 @@ const sequelize = new Sequelize(config.database.name, config.database.username, 
   host: config.database.host,
   port: config.database.port,
   dialect: 'postgres',
+  logging: false,
 });
 
 const connectDB = async () => {

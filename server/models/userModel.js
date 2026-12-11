@@ -1,5 +1,6 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db-connection');
+const bcrypt = require('bcrypt');
 
 const Users = sequelize.define(
   'Users',
@@ -27,7 +28,22 @@ const Users = sequelize.define(
     defaultScope: {
       attributes: { exclude: ['id'] },
     },
+    hooks: {
+      beforeSave: async (user, options) => {
+        if (user.changed('password')) {
+          const salt = await bcrypt.genSalt(10);
+          user.password = await bcrypt.hash(user.password, salt);
+        }
+      },
+      afterSave: (user, options) => {
+        console.log(`User ${user.email} was successfully saved to the database!`);
+      },
+    },
   }
 );
+
+Users.prototype.comparePassword = async function (candidatePassword) {
+  return await bcrypt.compare(candidatePassword, this.password);
+};
 
 module.exports = Users;

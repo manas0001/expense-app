@@ -8,7 +8,6 @@ const getSafeUser = user => {
 
 const addUser = async (req, res) => {
   try {
-    console.log(req.body);
     const { username, email, password } = req.body;
     if (!username || !email || !password) {
       throw new Error('All fields are required');
@@ -31,7 +30,7 @@ const addUser = async (req, res) => {
       email,
       password,
     });
-    console.log('Added user: ', user);
+    console.log('Added user: ', user.toJSON());
     res.status(201).json({
       status: 'success',
       message: 'Account created successfully',
@@ -64,7 +63,7 @@ const loginUser = async (req, res) => {
       });
     }
 
-    if (existingUser.password !== password) {
+    if ((await existingUser.comparePassword(password)) === false) {
       return res.status(401).json({
         status: 'fail',
         message: 'Incorrect Password!',

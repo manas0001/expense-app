@@ -18,7 +18,7 @@ submitButton.addEventListener('click', async () => {
 
     console.log(user);
 
-    const response = await axios.post(`${API_BASE_URL}/signup`, { ...user });
+    const response = await axios.post(`${API_BASE_URL}/signup`, user);
     console.log(response);
     username.value = '';
     email.value = '';
