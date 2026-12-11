@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login</title>
+    <link rel="stylesheet" href="../css/login-signup.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Login</h1>
+      <div class="form-row">
+        <label for="email">Email:</label>
+        <input id="email" type="email" required />
+      </div>
+      <div class="form-row">
+        <label for="password">Password:</label>
+        <input id="password" type="password" required />
+      </div>
+      <button id="submit-btn">Submit</button>
+      <a id="login-page" target="_self" href="./signup.html">New User - Signup</a>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="../js/login.js"></script>
+  </body>
+</html>

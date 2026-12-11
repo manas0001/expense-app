@@ -4,6 +4,9 @@ const addUser = async (req, res) => {
   try {
     console.log(req.body);
     const { username, email, password } = req.body;
+    if (!username || !email || !password) {
+      throw new Error('All fields are required');
+    }
     const existingUser = await Users.findOne({
       where: {
         email: email,
@@ -21,10 +24,19 @@ const addUser = async (req, res) => {
     });
 
     console.log('Added user: ', user);
-    res.status(201).json({ message: 'success', user: user });
+    res.status(201).json({
+      status: 'success',
+      message: 'Account created successfully',
+      data: {
+        user: user,
+      },
+    });
   } catch (error) {
     console.log('Error in addUser: ', error);
-    res.status(500).send(error.message);
+    res.status(500).json({
+      status: 'fail',
+      message: error.message,
+    });
   }
 };
 

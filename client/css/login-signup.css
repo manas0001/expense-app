@@ -34,6 +34,11 @@ body {
 
 .form-row input {
   width: 90%;
+  font-size: 18px;
+}
+
+.form-row input:focus {
+  outline: none;
 }
 
 #submit-btn {
