@@ -1,11 +1,17 @@
 const API_BASE_URL = 'http://localhost:3000/api/expense';
 const user = JSON.parse(localStorage.getItem('user'));
+const token = localStorage.getItem('token');
+
+if (!token) {
+  console.log('Unavailable Token');
+  window.location.href = './pages/login.html';
+}
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
-    const response = await axios.get(`${API_BASE_URL}/${user.id}`);
+    const response = await axios.get(`${API_BASE_URL}`, { headers: { Authorization: `Bearer ${token}` } });
     if (response.data.status === 'success') {
-      const { data } = response.data;
+      const { data } = response;
       console.log(data.expenses);
       for (const expense of data.expenses) {
         renderExpense(expense);
@@ -28,8 +34,8 @@ async function addNewExpense(e) {
 
     console.log(expense);
 
-    const response = await axios.post(`${API_BASE_URL}/${user.id}`, expense);
-    renderExpense(response.data.data.expense);
+    const response = await axios.post(`${API_BASE_URL}`, expense, { headers: { Authorization: `Bearer ${token}` } });
+    renderExpense(response.data.expense);
   } catch (error) {
     console.log(error);
   }
@@ -58,7 +64,7 @@ const createElement = (tag, className, textContent = '', id = '') => {
 
 async function deleteItem(id) {
   try {
-    await axios.delete(`${API_BASE_URL}/${id}`);
+    await axios.delete(`${API_BASE_URL}/${id}`, { headers: { Authorization: `Bearer ${token}` } });
     const li = document.getElementById(id);
     li.remove();
   } catch (error) {

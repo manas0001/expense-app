@@ -3,21 +3,17 @@ const Expense = require('../models/expenseModel');
 const addExpense = async (req, res) => {
   try {
     const { amount, description, category } = req.body;
-    const { userId } = req.params;
     const newExpense = await Expense.create({
       amount,
       description,
       category,
-      userId,
+      userId: req.user.id,
     });
-
     console.log('Expense created successfully: ', newExpense);
     res.status(201).json({
       status: 'success',
       message: 'Expense added successfully',
-      data: {
-        expense: newExpense,
-      },
+      expense: newExpense,
     });
   } catch (error) {
     console.log('Error in addExpense: ', error);
@@ -30,27 +26,24 @@ const addExpense = async (req, res) => {
 
 const getExpenseByUserId = async (req, res) => {
   try {
-    const { userId } = req.params;
     const allExpense = await Expense.findAll({
       where: {
-        userId: userId,
+        userId: req.user.id,
       },
     });
 
     if (addExpense.length === 0) {
       return res.status(404).json({
         status: 'fail',
-        message: `Expense not found for userId: ${userId}`,
+        message: `Expense not found for the user`,
       });
     }
 
     console.log('Fetched expenses: ', allExpense);
     res.status(200).json({
       status: 'success',
-      message: `Fetched expenses for userId: ${userId}`,
-      data: {
-        expenses: allExpense,
-      },
+      message: `Fetched expenses for the user`,
+      expenses: allExpense,
     });
   } catch (error) {
     console.log('Error in getExpenseByUserId: ', error);

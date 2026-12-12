@@ -6,7 +6,7 @@ const db = require('./config/db-connection');
 const config = require('./config/config');
 
 // routers
-const userRouter = require('./routes/userRoutes');
+const userRouter = require('./routes/authRoutes');
 const expenseRouter = require('./routes/expenseRoutes');
 
 const app = express();

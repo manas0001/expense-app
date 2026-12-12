@@ -9,6 +9,7 @@ const config = {
       port: process.env.DB_DEV_PORT,
     },
     api_base_url: process.env.API_BASE_URL_DEV,
+    jwt_secret_key: process.env.JWT_SECRET_KEY_DEV,
   },
   production: {
     port: process.env.PROD_PORT || 8080,
@@ -20,6 +21,7 @@ const config = {
       port: process.env.DB_PROD_PORT,
     },
     api_base_url: process.env.API_BASE_URL_PROD,
+    jwt_secret_key: process.env.JWT_SECRET_KEY_PROD,
   },
 };
 

@@ -1,8 +1,9 @@
 const User = require('../models/userModel');
+const { createToken } = require('../utils/tokenHelper');
 
 const getSafeUser = user => {
   const plainUser = user.toJSON ? user.toJSON() : user;
-  const { password, ...safeUser } = plainUser;
+  const { id, password, ...safeUser } = plainUser;
   return safeUser;
 };
 
@@ -34,9 +35,7 @@ const addUser = async (req, res) => {
     res.status(201).json({
       status: 'success',
       message: 'Account created successfully',
-      data: {
-        user: getSafeUser(user),
-      },
+      user: getSafeUser(user),
     });
   } catch (error) {
     console.log('Error in addUser: ', error);
@@ -73,12 +72,16 @@ const loginUser = async (req, res) => {
       });
     }
 
+    const token = await createToken({
+      id: existingUser.id,
+      email: existingUser.email,
+    });
+
     res.status(200).json({
       status: 'success',
       message: 'User logged in!',
-      data: {
-        user: getSafeUser(existingUser),
-      },
+      token,
+      user: getSafeUser(existingUser),
     });
   } catch (error) {
     res.status(500).json({
