@@ -23,6 +23,7 @@ submitButton.addEventListener('click', async () => {
     username.value = '';
     email.value = '';
     password.value = '';
+    window.location.href = './login.html';
   } catch (error) {
     if (error.response) {
       const { data } = error.response;

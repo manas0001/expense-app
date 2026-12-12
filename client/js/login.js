@@ -17,6 +17,9 @@ submitButton.addEventListener('click', async () => {
     const response = await axios.post(`${API_BASE_URL}/login`, user);
     if (response.data.status === 'success') {
       message.textContent = response.data.message;
+      console.log(response.data.data.user);
+      localStorage.setItem('user', JSON.stringify(response.data.data.user));
+      window.location.href = '../index.html';
     } else {
       message.textContent = response.data.message || 'Login failed';
     }

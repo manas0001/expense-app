@@ -1,8 +1,8 @@
-const Users = require('../models/userModel');
+const User = require('../models/userModel');
 
 const getSafeUser = user => {
   const plainUser = user.toJSON ? user.toJSON() : user;
-  const { id, password, ...safeUser } = plainUser;
+  const { password, ...safeUser } = plainUser;
   return safeUser;
 };
 
@@ -12,7 +12,7 @@ const addUser = async (req, res) => {
     if (!username || !email || !password) {
       throw new Error('All fields are required');
     }
-    const existingUser = await Users.findOne({
+    const existingUser = await User.findOne({
       where: {
         email: email,
       },
@@ -25,7 +25,7 @@ const addUser = async (req, res) => {
       });
     }
 
-    const user = await Users.create({
+    const user = await User.create({
       username,
       email,
       password,
@@ -50,9 +50,12 @@ const addUser = async (req, res) => {
 const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
-    const existingUser = await Users.findOne({
+    const existingUser = await User.findOne({
       where: {
         email: email,
+      },
+      attributes: {
+        include: ['password'],
       },
     });
 
