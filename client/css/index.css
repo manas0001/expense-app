@@ -10,9 +10,31 @@ body {
   padding: 10px;
 }
 
+.header {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  justify-items: center;
+}
 h1 {
   justify-self: center;
 }
+
+.premium-button {
+  margin-left: 140px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 18px;
+  color: white;
+  background-color: rgb(80, 79, 79);
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.premium-button:active {
+  opacity: 0.8;
+}
+
 .form-container {
   justify-self: center;
   border: none;

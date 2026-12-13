@@ -4,20 +4,25 @@ require('dotenv').config();
 require('./models');
 const db = require('./config/db-connection');
 const config = require('./config/config');
+const path = require('path');
 
 // routers
 const userRouter = require('./routes/authRoutes');
 const expenseRouter = require('./routes/expenseRoutes');
+const paymentRouter = require('./routes/paymentRoutes');
 
 const app = express();
 
 app.use(cors());
+
+app.use(express.static(path.join(__dirname, 'public')));
 
 // json body parser
 app.use(express.json());
 
 app.use('/api/users', userRouter);
 app.use('/api/expense', expenseRouter);
+app.use('/api/payment', paymentRouter);
 
 db.sync({ alter: true }).then(() => {
   console.log('Database connected!');
