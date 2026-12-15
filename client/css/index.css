@@ -12,16 +12,22 @@ body {
 
 .header {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   align-items: center;
-  justify-items: center;
+  justify-items: stretch;
 }
+
 h1 {
   justify-self: center;
 }
 
-.premium-button {
-  margin-left: 140px;
+.premium-container {
+  display: grid;
+}
+
+.premium-button,
+.leaderboard-button {
+  margin: auto;
   padding: 10px 20px;
   border: none;
   border-radius: 18px;
@@ -29,6 +35,13 @@ h1 {
   background-color: rgb(80, 79, 79);
   font-weight: 600;
   font-size: 16px;
+}
+
+.premium-account-label {
+  justify-self: end;
+  margin-top: 0;
+  color: red;
+  font-size: 18px;
 }
 
 .premium-button:active {
@@ -86,7 +99,7 @@ select {
   opacity: 0.6;
 }
 
-.expense-container {
+.expense-list-container {
   justify-self: center;
   border: none;
   border-radius: 5px;
@@ -100,4 +113,16 @@ ul {
   list-style: none;
   margin-right: 10%;
   font-size: 18px;
+}
+
+.expenses-leaderboard-container {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  margin-top: 80px;
+}
+
+.expense-container {
+  flex: 1 1 400px;
 }

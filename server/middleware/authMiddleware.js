@@ -3,7 +3,7 @@ const { verifyToken } = require('../utils/tokenHelper');
 const authenticate = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
-    if (!authHeader && !authHeader.startsWith('Bearer ')) {
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return res.status(401).json({
         status: 'fail',
         message: 'Access token required.',

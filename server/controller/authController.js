@@ -91,4 +91,22 @@ const loginUser = async (req, res) => {
   }
 };
 
-module.exports = { addUser, loginUser };
+const isPremium = async (req, res) => {
+  try {
+    console.log('REquested to check is premium');
+    const user = await User.findByPk(req.user.id);
+    console.log('IsPremium: ', user);
+    res.status(200).json({
+      status: 'success',
+      message: 'Premium Account.',
+      isPremium: user.isPremium,
+    });
+  } catch (error) {
+    res.status(500).json({
+      status: 'fail',
+      message: error.message,
+    });
+  }
+};
+
+module.exports = { addUser, loginUser, isPremium };

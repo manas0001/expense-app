@@ -10,6 +10,8 @@ const config = {
     },
     api_base_url: process.env.API_BASE_URL_DEV,
     jwt_secret_key: process.env.JWT_SECRET_KEY_DEV,
+    x_client_id: process.env.CASHFREE_API_ID_TEST,
+    x_client_secret: process.env.CASHFREE_SECRET_KEY_TEST,
   },
   production: {
     port: process.env.PROD_PORT || 8080,
@@ -22,6 +24,8 @@ const config = {
     },
     api_base_url: process.env.API_BASE_URL_PROD,
     jwt_secret_key: process.env.JWT_SECRET_KEY_PROD,
+    x_client_id: process.env.CASHFREE_API_ID_PROD,
+    x_client_secret: process.env.CASHFREE_SECRET_KEY_PROD,
   },
 };
 

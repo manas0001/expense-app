@@ -1,17 +1,12 @@
-const path = require('path');
-
 const { createOrder, cashfree } = require('../services/cashfreeServices');
 const { Payment } = require('../models/paymentModel');
-
-const getPaymentPage = (req, res) => {
-  res.sendFile(path.join(__dirname, '../views/index.html'));
-};
+const User = require('../models/userModel');
 
 const processPayment = async (req, res) => {
   const orderId = 'ORDER' + Date.now();
   const orderAmount = 2000;
   const orderCurrency = 'INR';
-  const customerId = '1';
+  const customerId = req.user.id.toString();
   const customerPhone = '9999999999';
 
   try {
@@ -49,6 +44,22 @@ const getPaymentStatus = async (req, res) => {
       orderStatus = 'Failure';
     }
     console.log('Payment status: ', orderStatus);
+
+    const payment = await Payment.findOne({
+      orderId: orderId,
+    });
+
+    payment.paymentStatus = 'Success';
+    await payment.save();
+
+    console.log('Updated Payment status: ', payment);
+    console.log(req.user);
+    console.log('User id: ', req.user.id);
+    const user = await User.findByPk(req.user.id);
+    user.isPremium = true;
+    await user.save();
+
+    console.log('Updated premium status: ', user);
     res.status(200).json({ orderStatus });
   } catch (error) {
     console.error('getPaymentStatus failed:', error.response?.status, error.response?.data ?? error.message);
@@ -57,7 +68,6 @@ const getPaymentStatus = async (req, res) => {
 };
 
 module.exports = {
-  getPaymentPage,
   processPayment,
   getPaymentStatus,
 };

@@ -1,10 +1,7 @@
 const { Cashfree, CFEnvironment } = require('cashfree-pg');
+const { x_client_id, x_client_secret } = require('../config/config');
 
-const cashfree = new Cashfree(
-  CFEnvironment.SANDBOX,
-  'TEST430329ae80e0f32e41a393d78b923034',
-  'TESTaf195616268bd6202eeb3bf8dc458956e7192a85'
-);
+const cashfree = new Cashfree(CFEnvironment.SANDBOX, x_client_id, x_client_secret);
 
 const createOrder = async (orderAmount, orderCurrency = 'INR', orderId, customerId, customerPhone) => {
   try {

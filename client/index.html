@@ -11,7 +11,11 @@
       <div class="header">
         <div></div>
         <h1>Add an Expense</h1>
-        <button class="premium-button">Buy Premium Membership</button>
+        <div class="premium-container">
+          <p id="premium-account-label" class="premium-account-label" hidden>Premium Account</p>
+          <button id="premium-button" class="premium-button" hidden>Buy Premium Membership</button>
+          <button id="leaderboard-button" class="leaderboard-button" hidden>Show Leaderboard</button>
+        </div>
       </div>
       <div class="form-container">
         <form onsubmit="addNewExpense(event)" style="padding: 20px">
@@ -36,11 +40,22 @@
           <button id="add-button">Add Expense</button>
         </form>
       </div>
-      <h1>Expenses</h1>
-      <div class="expense-container">
-        <ul id="list-item"></ul>
+      <div class="expenses-leaderboard-container">
+        <div class="expense-container">
+          <h1>Expenses</h1>
+          <div class="expense-list-container">
+            <ul id="list-item"></ul>
+          </div>
+        </div>
+        <!-- <div class="expense-container">
+          <h1>Expenses</h1>
+          <div class="expense-list-container">
+            <ul id="list-item"></ul>
+          </div>
+        </div> -->
       </div>
     </div>
+    <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <script src="./js/index.js"></script>
   </body>

@@ -2,6 +2,10 @@ const API_BASE_URL = 'http://localhost:3000/api';
 const user = JSON.parse(localStorage.getItem('user'));
 const token = localStorage.getItem('token');
 const premiumButton = document.querySelector('.premium-button');
+const cashfree = Cashfree({ mode: 'sandbox' });
+const leaderboardButton = document.getElementById('leaderboard-button');
+
+leaderboardButton.onclick = () => console.log('Show leaderboard clicked');
 
 if (!token) {
   console.log('Unavailable Token');
@@ -9,11 +13,60 @@ if (!token) {
 }
 
 premiumButton.addEventListener('click', async () => {
-  window.location.href = `${API_BASE_URL}/payment`;
+  if (!token) {
+    window.location.href = './pages/login.html';
+    return;
+  }
+
+  premiumButton.disabled = true;
+
+  try {
+    const { data: order } = await axios.post(
+      `${API_BASE_URL}/payment/pay`,
+      {},
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
+
+    const result = await cashfree.checkout({
+      paymentSessionId: order.paymentSessionId,
+      redirectTarget: '_modal',
+    });
+
+    if (result?.redirect) {
+      console.log('Payment is continuing in the browser.');
+      return;
+    }
+
+    if (result?.error) {
+      console.warn('Checkout closed or reported an error:', result.error);
+    }
+
+    const { data } = await axios.get(`${API_BASE_URL}/payment/payment-status/${order.orderId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const message = data.orderStatus === 'Success' ? 'Payment successful!' : `Payment status: ${data.orderStatus}`;
+    premiumAccount(true);
+    console.log(message);
+  } catch (error) {
+    console.error('Payment failed:', error);
+  } finally {
+    premiumButton.disabled = false;
+  }
 });
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
+    const premium = await axios.get(`${API_BASE_URL}/users/ispremium`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    const { isPremium } = premium.data;
+
+    premiumAccount(isPremium);
+
+    console.log('Is Premium: ', isPremium);
     const response = await axios.get(`${API_BASE_URL}/expense`, { headers: { Authorization: `Bearer ${token}` } });
     if (response.data.status === 'success') {
       const { data } = response;
@@ -77,4 +130,10 @@ async function deleteItem(id) {
   } catch (error) {
     console.log(error);
   }
+}
+
+function premiumAccount(flag) {
+  document.getElementById('premium-account-label').hidden = flag ? false : true;
+  document.getElementById('premium-button').hidden = flag ? true : false;
+  document.getElementById('leaderboard-button').hidden = flag ? false : true;
 }
