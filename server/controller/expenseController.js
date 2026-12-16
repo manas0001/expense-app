@@ -90,14 +90,20 @@ const deleteExpense = async (req, res) => {
 const allUserExpense = async (req, res) => {
   try {
     const userExpenseList = await User.findAll({
+      // attributes: [
+      //   'username',
+      //   [sequelize.fn('COALESCE', sequelize.fn('SUM', sequelize.col('Expenses.amount')), 0), 'totalExpense'],
+      // ],
       attributes: ['username', [sequelize.fn('SUM', sequelize.col('Expenses.amount')), 'totalExpense']],
       include: [
         {
           model: Expense,
           attributes: [],
+          // required: true, // Only returns users who have at least 1 expense
         },
       ],
       group: ['User.id', 'User.username'],
+      order: [[sequelize.col('totalExpense'), 'Desc nulls last']],
     });
     console.log(userExpenseList);
     res.status(200).json({
