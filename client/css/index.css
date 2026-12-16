@@ -99,20 +99,16 @@ select {
   opacity: 0.6;
 }
 
-.expense-list-container {
+.expense-list-container,
+.user-list-container {
   justify-self: center;
-  border: none;
-  border-radius: 5px;
+
+  /* border-radius: 5px; */
   width: min(500px, 90%);
   gap: 20px;
   /* background-color: rgb(87, 85, 85); */
+  /* color: white; */
   justify-items: center;
-}
-
-ul {
-  list-style: none;
-  margin-right: 10%;
-  font-size: 18px;
 }
 
 .expenses-leaderboard-container {
@@ -120,9 +116,63 @@ ul {
   flex-direction: row;
   flex-wrap: wrap;
   justify-content: space-around;
-  margin-top: 80px;
 }
 
-.expense-container {
+.expense-container,
+.leaderboard-container {
   flex: 1 1 400px;
+  margin-top: 60px;
+}
+
+table {
+  width: 80%;
+  border-radius: 8px;
+  border-collapse: collapse;
+  overflow: hidden;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 18px;
+  border-bottom: 1px solid #ddd;
+}
+
+th {
+  background-color: rgb(87, 85, 85);
+  color: white;
+}
+
+tr {
+  background-color: rgb(204, 203, 203);
+}
+
+tr:nth-child(even) {
+  background-color: darkgray;
+}
+
+.delete-button {
+  border: none;
+  padding: 6px 8px;
+  font-size: 16px;
+  background-color: rgb(87, 85, 85);
+  color: white;
+  border-radius: 4px;
+}
+
+.delete-button:active {
+  opacity: 0.6;
+}
+
+table tbody {
+  counter-reset: row-num; /* Initializes the counter to 0 */
+}
+
+table tbody tr {
+  counter-increment: row-num; /* Increases the counter by 1 for every row */
+}
+
+table tbody tr td:first-child::before {
+  content: counter(row-num); /* Displays the current number */
 }

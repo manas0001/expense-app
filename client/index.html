@@ -44,15 +44,31 @@
         <div class="expense-container">
           <h1>Expenses</h1>
           <div class="expense-list-container">
-            <ul id="list-item"></ul>
+            <table>
+              <thead>
+                <th>No</th>
+                <th>Amount</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th></th>
+              </thead>
+              <tbody id="expense-table-body"></tbody>
+            </table>
           </div>
         </div>
-        <!-- <div class="expense-container">
-          <h1>Expenses</h1>
-          <div class="expense-list-container">
-            <ul id="list-item"></ul>
+        <div class="leaderboard-container" hidden>
+          <h1>Leaderboard</h1>
+          <div class="user-list-container">
+            <table>
+              <thead>
+                <th>No</th>
+                <th>Username</th>
+                <th>Total Expense</th>
+              </thead>
+              <tbody id="leaderboard-table-body"></tbody>
+            </table>
           </div>
-        </div> -->
+        </div>
       </div>
     </div>
     <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>

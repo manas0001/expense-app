@@ -1,4 +1,6 @@
+const sequelize = require('../config/db-connection');
 const Expense = require('../models/expenseModel');
+const User = require('../models/userModel');
 
 const addExpense = async (req, res) => {
   try {
@@ -85,4 +87,31 @@ const deleteExpense = async (req, res) => {
   }
 };
 
-module.exports = { addExpense, getExpenseByUserId, deleteExpense };
+const allUserExpense = async (req, res) => {
+  try {
+    const userExpenseList = await User.findAll({
+      attributes: ['username', [sequelize.fn('SUM', sequelize.col('Expenses.amount')), 'totalExpense']],
+      include: [
+        {
+          model: Expense,
+          attributes: [],
+        },
+      ],
+      group: ['User.id', 'User.username'],
+    });
+    console.log(userExpenseList);
+    res.status(200).json({
+      status: 'success',
+      message: 'Fetched all users with total expense.',
+      userExpenseList: userExpenseList,
+    });
+  } catch (error) {
+    console.log('Error in allUserExpense: ', error);
+    res.status(500).json({
+      status: 'fail',
+      message: error.message,
+    });
+  }
+};
+
+module.exports = { addExpense, getExpenseByUserId, deleteExpense, allUserExpense };

@@ -5,8 +5,6 @@ const premiumButton = document.querySelector('.premium-button');
 const cashfree = Cashfree({ mode: 'sandbox' });
 const leaderboardButton = document.getElementById('leaderboard-button');
 
-leaderboardButton.onclick = () => console.log('Show leaderboard clicked');
-
 if (!token) {
   console.log('Unavailable Token');
   window.location.href = './pages/login.html';
@@ -102,15 +100,29 @@ async function addNewExpense(e) {
 }
 
 async function renderExpense(item) {
-  const ul = document.querySelector('#list-item');
+  const tableBody = document.getElementById('expense-table-body');
   console.log(item);
-  const li = createElement('li', 'item', `${item.amount} ${item.description} ${item.category}`, item.id);
+
+  const tr = document.createElement('tr');
+  tr.id = item.id;
+  tr.innerHTML = `
+    <td></td>
+    <td>${item.amount}</td>
+    <td>${item.description}</td>
+    <td>${item.category}</td>
+  `;
+
   const deleteButton = createElement('button', 'delete-button', 'Delete');
   deleteButton.onclick = () => deleteItem(item.id);
-  console.log(li);
-  console.log(deleteButton);
-  li.append(deleteButton);
-  ul.append(li);
+
+  const td = document.createElement('td');
+  td.append(deleteButton);
+
+  tr.append(td);
+
+  tableBody.appendChild(tr);
+
+  updateLeaderboard();
 }
 
 const createElement = (tag, className, textContent = '', id = '') => {
@@ -127,6 +139,7 @@ async function deleteItem(id) {
     await axios.delete(`${API_BASE_URL}/expense/${id}`, { headers: { Authorization: `Bearer ${token}` } });
     const li = document.getElementById(id);
     li.remove();
+    updateLeaderboard();
   } catch (error) {
     console.log(error);
   }
@@ -136,4 +149,49 @@ function premiumAccount(flag) {
   document.getElementById('premium-account-label').hidden = flag ? false : true;
   document.getElementById('premium-button').hidden = flag ? true : false;
   document.getElementById('leaderboard-button').hidden = flag ? false : true;
+}
+
+leaderboardButton.onclick = () => {
+  if (leaderboardButton.textContent === 'Show Leaderboard') {
+    document.querySelector('.leaderboard-container').hidden = false;
+    populateLeaderBoard();
+    leaderboardButton.textContent = 'Hide Leaderboard';
+  } else {
+    document.querySelector('.leaderboard-container').hidden = true;
+    leaderboardButton.textContent = 'Show Leaderboard';
+  }
+};
+
+function updateLeaderboard() {
+  if (leaderboardButton.textContent === 'Show Leaderboard') return;
+  populateLeaderBoard();
+}
+
+async function populateLeaderBoard() {
+  try {
+    const tableBody = document.getElementById('leaderboard-table-body');
+    tableBody.textContent = '';
+    const response = await axios.get(`${API_BASE_URL}/expense/alluserexpense`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    const { userExpenseList } = response.data;
+
+    console.log(userExpenseList);
+
+    for (const { username, totalExpense } of userExpenseList) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td></td>
+        <td>${username}</td>
+        <td>${totalExpense ? totalExpense : 0}</td>
+      `;
+      tableBody.append(tr);
+    }
+  } catch (error) {
+    if (error.response) {
+      console.log(error.response);
+    }
+    console.log(error);
+  }
 }
