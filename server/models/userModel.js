@@ -27,6 +27,10 @@ const User = sequelize.define(
       type: DataTypes.BOOLEAN,
       defaultValue: false,
     },
+    totalExpense: {
+      type: DataTypes.INTEGER,
+      defaultValue: 0,
+    },
   },
   {
     defaultScope: {

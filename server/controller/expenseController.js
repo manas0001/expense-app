@@ -12,6 +12,12 @@ const addExpense = async (req, res) => {
       userId: req.user.id,
     });
     console.log('Expense created successfully: ', newExpense);
+
+    // adding to user totalExpense
+    const user = await User.findByPk(req.user.id);
+    user.totalExpense += newExpense.amount;
+    await user.save();
+
     res.status(201).json({
       status: 'success',
       message: 'Expense added successfully',
@@ -74,6 +80,12 @@ const deleteExpense = async (req, res) => {
 
     await expense.destroy();
     console.log('Expense deleted');
+
+    // subtract from totalExpense
+    const user = await User.findByPk(req.user.id);
+    user.totalExpense -= expense.amount;
+    await user.save();
+
     res.status(200).json({
       status: 'success',
       message: 'Deleted expense',
@@ -89,21 +101,26 @@ const deleteExpense = async (req, res) => {
 
 const allUserExpense = async (req, res) => {
   try {
+    // const userExpenseList = await User.findAll({
+    //   // attributes: [
+    //   //   'username',
+    //   //   [sequelize.fn('COALESCE', sequelize.fn('SUM', sequelize.col('Expenses.amount')), 0), 'totalExpense'],
+    //   // ],
+    //   attributes: ['username', [sequelize.fn('SUM', sequelize.col('Expenses.amount')), 'totalExpense']],
+    //   include: [
+    //     {
+    //       model: Expense,
+    //       attributes: [],
+    //       // required: true, // Only returns users who have at least 1 expense
+    //     },
+    //   ],
+    //   group: ['User.id', 'User.username'],
+    //   order: [[sequelize.col('totalExpense'), 'Desc nulls last']],
+    // });
+
     const userExpenseList = await User.findAll({
-      // attributes: [
-      //   'username',
-      //   [sequelize.fn('COALESCE', sequelize.fn('SUM', sequelize.col('Expenses.amount')), 0), 'totalExpense'],
-      // ],
-      attributes: ['username', [sequelize.fn('SUM', sequelize.col('Expenses.amount')), 'totalExpense']],
-      include: [
-        {
-          model: Expense,
-          attributes: [],
-          // required: true, // Only returns users who have at least 1 expense
-        },
-      ],
-      group: ['User.id', 'User.username'],
-      order: [[sequelize.col('totalExpense'), 'Desc nulls last']],
+      attributes: ['username', 'totalExpense'],
+      order: [[sequelize.col('totalExpense'), 'DESC']],
     });
     console.log(userExpenseList);
     res.status(200).json({

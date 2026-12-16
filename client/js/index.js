@@ -137,8 +137,8 @@ const createElement = (tag, className, textContent = '', id = '') => {
 async function deleteItem(id) {
   try {
     await axios.delete(`${API_BASE_URL}/expense/${id}`, { headers: { Authorization: `Bearer ${token}` } });
-    const li = document.getElementById(id);
-    li.remove();
+    const row = document.getElementById(id);
+    row.remove();
     updateLeaderboard();
   } catch (error) {
     console.log(error);
