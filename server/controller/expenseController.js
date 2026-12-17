@@ -1,10 +1,17 @@
 const sequelize = require('../config/db-connection');
+const generateGategory = require('../middleware/geminiCategoryGenerator');
 const Expense = require('../models/expenseModel');
 const User = require('../models/userModel');
 
 const addExpense = async (req, res) => {
   try {
-    const { amount, description, category } = req.body;
+    let { amount, description, category } = req.body;
+
+    if (!category) {
+      category = await generateGategory(description);
+      console.log('Category in add expense', category);
+    }
+
     const newExpense = await Expense.create({
       amount,
       description,
