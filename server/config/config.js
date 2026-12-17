@@ -13,6 +13,7 @@ const config = {
     x_client_id: process.env.CASHFREE_API_ID_TEST,
     x_client_secret: process.env.CASHFREE_SECRET_KEY_TEST,
     gemini_api_key: process.env.GEMINI_API_KEY_TEST,
+    brevo_api_key: process.env.BREVO_API_KEY,
   },
   production: {
     port: process.env.PROD_PORT || 8080,
@@ -28,6 +29,7 @@ const config = {
     x_client_id: process.env.CASHFREE_API_ID_PROD,
     x_client_secret: process.env.CASHFREE_SECRET_KEY_PROD,
     gemini_api_key: process.env.GEMINI_API_KEY_PROD,
+    brevo_api_key: process.env.BREVO_API_KEY,
   },
 };
 

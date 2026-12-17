@@ -10,6 +10,7 @@ const path = require('path');
 const userRouter = require('./routes/authRoutes');
 const expenseRouter = require('./routes/expenseRoutes');
 const paymentRouter = require('./routes/paymentRoutes');
+const passwordRouter = require('./routes/passwordRoutes');
 
 const app = express();
 
@@ -23,6 +24,7 @@ app.use(express.json());
 app.use('/api/users', userRouter);
 app.use('/api/expense', expenseRouter);
 app.use('/api/payment', paymentRouter);
+app.use('/password', passwordRouter);
 
 db.sync({ alter: true }).then(() => {
   console.log('Database connected!');
