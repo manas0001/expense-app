@@ -4,6 +4,11 @@ const Expense = require('../models/expenseModel');
 const User = require('../models/userModel');
 
 const addExpense = async (req, res) => {
+  const t = await sequelize.transaction();
+
+  t.afterCommit(() => {
+    console.log('Safely commited to DB!');
+  });
   try {
     let { amount, description, category } = req.body;
 
@@ -12,18 +17,23 @@ const addExpense = async (req, res) => {
       console.log('Category in add expense', category);
     }
 
-    const newExpense = await Expense.create({
-      amount,
-      description,
-      category,
-      userId: req.user.id,
-    });
+    const newExpense = await Expense.create(
+      {
+        amount,
+        description,
+        category,
+        userId: req.user.id,
+      },
+      { transaction: t }
+    );
     console.log('Expense created successfully: ', newExpense);
 
     // adding to user totalExpense
-    const user = await User.findByPk(req.user.id);
+    const user = await User.findByPk(req.user.id, { transaction: t });
     user.totalExpense += newExpense.amount;
-    await user.save();
+    await user.save({ transaction: t });
+
+    await t.commit();
 
     res.status(201).json({
       status: 'success',
@@ -31,6 +41,7 @@ const addExpense = async (req, res) => {
       expense: newExpense,
     });
   } catch (error) {
+    await t.rollback();
     console.log('Error in addExpense: ', error);
     res.status(500).json({
       status: 'fail',
@@ -70,12 +81,17 @@ const getExpenseByUserId = async (req, res) => {
 };
 
 const deleteExpense = async (req, res) => {
+  const t = await sequelize.transaction();
+
+  t.afterCommit(() => console.log('Safely commited to DB!'));
+
   try {
     const { id } = req.params;
     const expense = await Expense.findOne({
       where: {
         id: id,
       },
+      transaction: t,
     });
 
     if (!expense) {
@@ -85,19 +101,22 @@ const deleteExpense = async (req, res) => {
       });
     }
 
-    await expense.destroy();
+    await expense.destroy({ transaction: t });
     console.log('Expense deleted');
 
     // subtract from totalExpense
-    const user = await User.findByPk(req.user.id);
+    const user = await User.findByPk(req.user.id, { transaction: t });
     user.totalExpense -= expense.amount;
-    await user.save();
+    await user.save({ transaction: t });
+
+    await t.commit();
 
     res.status(200).json({
       status: 'success',
       message: 'Deleted expense',
     });
   } catch (error) {
+    t.rollback();
     console.log('Error in deleteExpense: ', error);
     res.status(500).json({
       status: 'fail',
@@ -108,23 +127,6 @@ const deleteExpense = async (req, res) => {
 
 const allUserExpense = async (req, res) => {
   try {
-    // const userExpenseList = await User.findAll({
-    //   // attributes: [
-    //   //   'username',
-    //   //   [sequelize.fn('COALESCE', sequelize.fn('SUM', sequelize.col('Expenses.amount')), 0), 'totalExpense'],
-    //   // ],
-    //   attributes: ['username', [sequelize.fn('SUM', sequelize.col('Expenses.amount')), 'totalExpense']],
-    //   include: [
-    //     {
-    //       model: Expense,
-    //       attributes: [],
-    //       // required: true, // Only returns users who have at least 1 expense
-    //     },
-    //   ],
-    //   group: ['User.id', 'User.username'],
-    //   order: [[sequelize.col('totalExpense'), 'Desc nulls last']],
-    // });
-
     const userExpenseList = await User.findAll({
       attributes: ['username', 'totalExpense'],
       order: [[sequelize.col('totalExpense'), 'DESC']],
