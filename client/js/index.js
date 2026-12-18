@@ -5,6 +5,16 @@ const premiumButton = document.querySelector('.premium-button');
 const cashfree = Cashfree({ mode: 'sandbox' });
 const leaderboardButton = document.getElementById('leaderboard-button');
 const detailedExpenseButton = document.getElementById('btn-detailed-expense');
+const selectElement = document.getElementById('page-limit');
+let page;
+let pageLimit = localStorage.getItem('pageLimit') || 10;
+
+selectElement.onchange = event => {
+  console.log(event.target.value);
+  pageLimit = event.target.value;
+  localStorage.setItem('pageLimit', pageLimit);
+  loadExpenses(page);
+};
 
 if (!token) {
   console.log('Unavailable Token');
@@ -57,12 +67,13 @@ premiumButton.addEventListener('click', async () => {
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
+    selectElement.value = pageLimit;
+    console.log(selectElement);
     const premium = await axios.get(`${API_BASE_URL}/users/ispremium`, {
       headers: { Authorization: `Bearer ${token}` },
     });
 
     const { isPremium } = premium.data;
-
     premiumAccount(isPremium);
 
     console.log('Is Premium: ', isPremium);
@@ -74,7 +85,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 async function loadExpenses(pageNumber) {
   try {
-    const response = await axios.get(`${API_BASE_URL}/expense?page=${pageNumber}`, {
+    const response = await axios.get(`${API_BASE_URL}/expense?page=${pageNumber}&limit=${pageLimit}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
     const { expenses, pagination } = response.data;
@@ -168,6 +179,9 @@ async function deleteItem(id) {
     const row = document.getElementById(id);
     row.remove();
     updateLeaderboard();
+    const items = document.querySelectorAll('.expense-table-body');
+    if (items.length === 0 && page > 1) --page;
+    loadExpenses(page);
   } catch (error) {
     console.log(error);
   }
