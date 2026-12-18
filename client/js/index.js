@@ -4,6 +4,7 @@ const token = localStorage.getItem('token');
 const premiumButton = document.querySelector('.premium-button');
 const cashfree = Cashfree({ mode: 'sandbox' });
 const leaderboardButton = document.getElementById('leaderboard-button');
+const detailedExpenseButton = document.getElementById('btn-detailed-expense');
 
 if (!token) {
   console.log('Unavailable Token');
@@ -149,6 +150,7 @@ function premiumAccount(flag) {
   document.getElementById('premium-account-label').hidden = flag ? false : true;
   document.getElementById('premium-button').hidden = flag ? true : false;
   document.getElementById('leaderboard-button').hidden = flag ? false : true;
+  detailedExpenseButton.hidden = flag ? false : true;
 }
 
 leaderboardButton.onclick = () => {
@@ -160,6 +162,11 @@ leaderboardButton.onclick = () => {
     document.querySelector('.leaderboard-container').hidden = true;
     leaderboardButton.textContent = 'Show Leaderboard';
   }
+};
+
+// Detailed Expense event
+detailedExpenseButton.onclick = () => {
+  window.location.href = './pages/detailedExpense.html';
 };
 
 function updateLeaderboard() {

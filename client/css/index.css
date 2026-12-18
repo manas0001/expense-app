@@ -6,7 +6,7 @@ body {
 }
 
 .container {
-  display: grid;
+  display: block;
   padding: 10px;
 }
 
@@ -26,8 +26,8 @@ h1 {
 }
 
 .premium-button,
-.leaderboard-button {
-  margin: auto;
+.leaderboard-button,
+.btn-detailed-expense {
   padding: 10px 20px;
   border: none;
   border-radius: 18px;
@@ -35,6 +35,11 @@ h1 {
   background-color: rgb(80, 79, 79);
   font-weight: 600;
   font-size: 16px;
+}
+
+.buttons-premium-container {
+  display: flex;
+  justify-content: space-evenly;
 }
 
 .premium-account-label {

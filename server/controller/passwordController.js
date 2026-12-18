@@ -3,6 +3,7 @@ const { brevo_api_key } = require('../config/config');
 const uuid = require('uuid');
 const User = require('../models/userModel');
 const ForgotPasswordRequest = require('../models/forgotPasswordRequests');
+const sequelize = require('../config/db-connection');
 
 const userForgotPassword = async (req, res) => {
   try {
@@ -15,6 +16,13 @@ const userForgotPassword = async (req, res) => {
       },
       attributes: ['id'],
     });
+
+    if (!user) {
+      return res.status(404).json({
+        status: 'fail',
+        message: 'User not found',
+      });
+    }
 
     console.log(user);
 
