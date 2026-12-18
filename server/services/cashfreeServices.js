@@ -1,5 +1,5 @@
 const { Cashfree, CFEnvironment } = require('cashfree-pg');
-const { x_client_id, x_client_secret } = require('../config/config');
+const { x_client_id, x_client_secret } = require('../utils/config');
 
 const cashfree = new Cashfree(CFEnvironment.SANDBOX, x_client_id, x_client_secret);
 

@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const { jwt_secret_key } = require('../config/config');
+const { jwt_secret_key } = require('../utils/config');
 
 const createToken = async payload => {
   return jwt.sign(payload, jwt_secret_key, {

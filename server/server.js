@@ -3,7 +3,7 @@ const cors = require('cors');
 require('dotenv').config();
 require('./models');
 const db = require('./config/db-connection');
-const config = require('./config/config');
+const config = require('./utils/config');
 const path = require('path');
 
 // routers

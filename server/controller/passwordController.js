@@ -1,5 +1,5 @@
 const { BrevoClient } = require('@getbrevo/brevo');
-const { brevo_api_key } = require('../config/config');
+const { brevo_api_key } = require('../utils/config');
 const uuid = require('uuid');
 const User = require('../models/userModel');
 const ForgotPasswordRequest = require('../models/forgotPasswordRequests');

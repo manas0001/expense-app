@@ -1,5 +1,5 @@
 const { GoogleGenAI } = require('@google/genai');
-const { gemini_api_key } = require('../config/config');
+const { gemini_api_key } = require('../utils/config');
 
 const generateGategory = async description => {
   try {
