@@ -66,18 +66,45 @@ document.addEventListener('DOMContentLoaded', async () => {
     premiumAccount(isPremium);
 
     console.log('Is Premium: ', isPremium);
-    const response = await axios.get(`${API_BASE_URL}/expense`, { headers: { Authorization: `Bearer ${token}` } });
-    if (response.data.status === 'success') {
-      const { data } = response;
-      console.log(data.expenses);
-      for (const expense of data.expenses) {
-        renderExpense(expense);
-      }
-    }
+    await loadExpenses(page);
   } catch (error) {
     console.log(error);
   }
 });
+
+async function loadExpenses(pageNumber) {
+  try {
+    const response = await axios.get(`${API_BASE_URL}/expense?page=${pageNumber}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const { expenses, pagination } = response.data;
+    page = pagination.page;
+
+    const tableBody = document.getElementById('expense-table-body');
+    tableBody.replaceChildren();
+    tableBody.style.setProperty('--row-offset', String((pagination.page - 1) * 10));
+    for (const expense of expenses) {
+      renderExpense(expense);
+    }
+
+    renderPagination(pagination);
+  } catch (error) {
+    console.log(error);
+  }
+}
+
+function renderPagination({ page, totalPages }) {
+  const container = document.getElementById('pagination');
+  container.replaceChildren();
+
+  for (let pageNumber = 1; pageNumber <= totalPages; pageNumber++) {
+    const button = document.createElement('button');
+    button.textContent = pageNumber;
+    button.disabled = pageNumber === page;
+    button.addEventListener('click', () => loadExpenses(pageNumber));
+    container.append(button);
+  }
+}
 
 async function addNewExpense(e) {
   try {
@@ -91,10 +118,10 @@ async function addNewExpense(e) {
 
     console.log(expense);
 
-    const response = await axios.post(`${API_BASE_URL}/expense`, expense, {
+    await axios.post(`${API_BASE_URL}/expense`, expense, {
       headers: { Authorization: `Bearer ${token}` },
     });
-    renderExpense(response.data.expense);
+    await loadExpenses(1);
   } catch (error) {
     console.log(error);
   }

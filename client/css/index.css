@@ -171,7 +171,7 @@ tr:nth-child(even) {
 }
 
 table tbody {
-  counter-reset: row-num; /* Initializes the counter to 0 */
+  counter-reset: row-num var(--row-offset, 0); /* Initializes the counter to 0 */
 }
 
 table tbody tr {

@@ -52,24 +52,28 @@ const addExpense = async (req, res) => {
 
 const getExpenseByUserId = async (req, res) => {
   try {
-    const allExpense = await Expense.findAll({
+    const requestedPage = Number.parseInt(req.query.page, 10);
+    const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+    const limit = 10;
+
+    const { count, rows: allExpense } = await Expense.findAndCountAll({
       where: {
         userId: req.user.id,
       },
+      order: [['id', 'DESC']],
+      offset: (page - 1) * limit,
+      limit: limit,
     });
-
-    if (addExpense.length === 0) {
-      return res.status(404).json({
-        status: 'fail',
-        message: `Expense not found for the user`,
-      });
-    }
 
     console.log('Fetched expenses: ', allExpense);
     res.status(200).json({
       status: 'success',
       message: `Fetched expenses for the user`,
       expenses: allExpense,
+      pagination: {
+        page,
+        totalPages: Math.ceil(count / limit),
+      },
     });
   } catch (error) {
     console.log('Error in getExpenseByUserId: ', error);
