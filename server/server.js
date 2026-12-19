@@ -5,6 +5,8 @@ require('./models');
 const db = require('./config/db-connection');
 const config = require('./utils/config');
 const path = require('path');
+const morgan = require('morgan');
+const fs = require('fs');
 
 // routers
 const userRouter = require('./routes/authRoutes');
@@ -12,11 +14,13 @@ const expenseRouter = require('./routes/expenseRoutes');
 const paymentRouter = require('./routes/paymentRoutes');
 const passwordRouter = require('./routes/passwordRoutes');
 
+const accessLogStream = fs.createWriteStream(path.join(__dirname, 'access.log'), { flags: 'a' });
+
 const app = express();
 
 app.use(cors());
 
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(morgan('combined', { stream: accessLogStream }));
 
 // json body parser
 app.use(express.json());
