@@ -2,6 +2,7 @@ const sequelize = require('../config/db-connection');
 const generateGategory = require('../middleware/geminiCategoryGenerator');
 const Expense = require('../models/expenseModel');
 const User = require('../models/userModel');
+const uploadTxtFile = require('../services/s3BucketService');
 
 const addExpense = async (req, res) => {
   const t = await sequelize.transaction();
@@ -149,4 +150,33 @@ const allUserExpense = async (req, res) => {
   }
 };
 
-module.exports = { addExpense, getExpenseByUserId, deleteExpense, allUserExpense };
+const downloadExpense = async (req, res) => {
+  try {
+    const expenses = await Expense.findAll({
+      where: {
+        userId: req.user.id,
+      },
+    });
+    console.log(expenses);
+    const userId = req.user.id;
+
+    const data = JSON.stringify(expenses);
+
+    const fileName = `Expenses${userId}/${new Date().toISOString()}.txt`;
+
+    const fileURL = await uploadTxtFile(data, fileName);
+    console.log('Respones: ', fileURL);
+    res.status(200).json({
+      status: 'success',
+      fileURL,
+    });
+  } catch (error) {
+    console.log('Error in downloadExpense:', error);
+    res.status(500).json({
+      status: 'fail',
+      message: error.message,
+    });
+  }
+};
+
+module.exports = { addExpense, getExpenseByUserId, deleteExpense, allUserExpense, downloadExpense };

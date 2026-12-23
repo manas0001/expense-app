@@ -206,8 +206,34 @@ leaderboardButton.onclick = () => {
 };
 
 // Detailed Expense event
-detailedExpenseButton.onclick = () => {
-  window.location.href = './pages/detailedExpense.html';
+detailedExpenseButton.onclick = async () => {
+  // window.location.href = './pages/detailedExpense.html';
+  try {
+    const response = await axios.get(`${API_BASE_URL}/expense/download`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    console.log(response);
+
+    const fileURL = response.data.fileURL;
+
+    const fileResponse = await axios.get(fileURL, {
+      responseType: 'blob',
+    });
+
+    const blobUrl = window.URL.createObjectURL(new Blob([fileResponse.data]));
+
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = 'myexpense.txt';
+    document.body.appendChild(a);
+    a.click();
+
+    a.remove();
+    window.URL.revokeObjectURL(blobUrl);
+  } catch (error) {
+    if (error.response) console.log(error.response);
+    console.log(error);
+  }
 };
 
 function updateLeaderboard() {

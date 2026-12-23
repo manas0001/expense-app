@@ -9,5 +9,6 @@ router.post('/', expenseController.addExpense);
 router.get('/', expenseController.getExpenseByUserId);
 router.delete('/:id', expenseController.deleteExpense);
 router.get('/alluserexpense', expenseController.allUserExpense);
+router.get('/download', expenseController.downloadExpense);
 
 module.exports = router;
