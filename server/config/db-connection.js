@@ -6,6 +6,12 @@ const sequelize = new Sequelize(config.database.name, config.database.username, 
   port: config.database.port,
   dialect: 'postgres',
   logging: false,
+  dialectOptions: {
+    ssl: {
+      require: true,
+      rejectUnauthorized: false,
+    },
+  },
 });
 
 const connectDB = async () => {
