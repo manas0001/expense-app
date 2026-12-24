@@ -36,3 +36,4 @@ db.sync({ alter: true }).then(() => {
     console.log(`Server is running on PORT: ${config.port}`);
   });
 });
+console.log('log');
